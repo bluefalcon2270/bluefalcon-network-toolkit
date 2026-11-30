@@ -2,6 +2,10 @@
 
 All notable changes to the BlueFalcon Network Toolkit project will be documented in this file.
 
+## [v2.8] - 2026-12-01
+### Fixed
+- Fixed Windows Taskbar, Alt+Tab, Title Bar, and popup dialog icons by registering `AppUserModelID` before window initialization, applying default `iconbitmap`, and sending DPI-aware Win32 `WM_SETICON` messages using `icon.ico`.
+
 ## [v2.7] - 2026-12-01
 ### Changed
 - Set `TCP-L7` with Port `22` (SSH) as the default Latency Scanner configuration for out-of-the-box fresh VPS testing.

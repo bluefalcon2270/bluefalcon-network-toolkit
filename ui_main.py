@@ -12,21 +12,24 @@ from ui_views import ViewBuilder
 
 class NetworkToolkitApp(ctk.CTk):
     def __init__(self):
+        try:
+            import ctypes
+            myappid = f"bluefalcon.networktoolkit.app.{APP_VERSION}"
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
+        except Exception:
+            pass
+
         super().__init__()
         
         self.title(TOOL_NAME)
         self.geometry("1400x800")
         self.configure(fg_color=MD_BG)
+        self._icon_handles = []
         
         icon_path = get_resource_path("icon.ico")
         if os.path.exists(icon_path):
-            self.iconbitmap(icon_path)
-            try:
-                import ctypes
-                myappid = f'bluefalcon.networktoolkit.app.{APP_VERSION}'
-                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
-            except Exception:
-                pass
+            self._apply_window_icons(icon_path)
+            self.after(250, lambda: self._apply_window_icons(icon_path))
             
         self.is_scanning = False
         self.abort_event = None
@@ -41,6 +44,36 @@ class NetworkToolkitApp(ctk.CTk):
         self.build_sidebar()
         self.build_all_views()
         self.select_sidebar_frame("latency")
+
+    def _apply_window_icons(self, icon_path):
+        try:
+            self.iconbitmap(icon_path)
+            self.iconbitmap(default=icon_path)
+        except Exception:
+            pass
+        try:
+            import ctypes
+            user32 = ctypes.windll.user32
+            self.update_idletasks()
+            hwnd = user32.GetParent(self.winfo_id()) or self.winfo_id()
+            if not self._icon_handles:
+                IMAGE_ICON = 1
+                LR_LOADFROMFILE = 0x00000010
+                cx_sm = user32.GetSystemMetrics(49) or 16
+                cy_sm = user32.GetSystemMetrics(50) or 16
+                cx_bg = user32.GetSystemMetrics(11) or 32
+                cy_bg = user32.GetSystemMetrics(12) or 32
+                h_small = user32.LoadImageW(0, icon_path, IMAGE_ICON, cx_sm, cy_sm, LR_LOADFROMFILE)
+                h_big = user32.LoadImageW(0, icon_path, IMAGE_ICON, cx_bg, cy_bg, LR_LOADFROMFILE)
+                self._icon_handles = [h_small, h_big]
+            h_small, h_big = self._icon_handles
+            WM_SETICON = 0x0080
+            if h_small:
+                user32.SendMessageW(hwnd, WM_SETICON, 0, h_small)
+            if h_big:
+                user32.SendMessageW(hwnd, WM_SETICON, 1, h_big)
+        except Exception:
+            pass
 
     # --- UI Queue processing ---
     def process_queue(self):
