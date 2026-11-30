@@ -132,15 +132,16 @@ class NetworkToolkitApp(ctk.CTk):
         inner = self._create_top_card(parent, "⏱️ Latency Scanner")
         
         ctk.CTkLabel(inner, text="Protocol:", font=("Segoe UI", 14, "bold"), text_color=MD_TEXT_MUTED).pack(side="left")
-        self.in_lat_proto = ctk.CTkOptionMenu(inner, values=["ICMP", "TCP", "TCP-L7"], width=80, fg_color=MD_SURFACE_3, command=self.toggle_lat_port)
-        self.in_lat_proto.set("ICMP")
+        self.in_lat_proto = ctk.CTkOptionMenu(inner, values=["ICMP", "TCP", "TCP-L7"], width=95, fg_color=MD_SURFACE_3, command=self.toggle_lat_port)
+        self.in_lat_proto.set("TCP-L7")
         self.in_lat_proto.pack(side="left", padx=(5,15))
         
         self.lat_port_frame = ctk.CTkFrame(inner, fg_color="transparent")
         ctk.CTkLabel(self.lat_port_frame, text="Port:", font=("Segoe UI", 14, "bold"), text_color=MD_TEXT_MUTED).pack(side="left")
         self.in_lat_port = ctk.CTkEntry(self.lat_port_frame, width=65, justify="center", fg_color=MD_SURFACE_3, border_width=0)
-        self.in_lat_port.insert(0, "443")
+        self.in_lat_port.insert(0, "22")
         self.in_lat_port.pack(side="left", padx=(5,15))
+        self.lat_port_frame.pack(side="left")
         
         self.lbl_lat_pkts = ctk.CTkLabel(inner, text="Packets:", font=("Segoe UI", 14, "bold"), text_color=MD_TEXT_MUTED)
         self.lbl_lat_pkts.pack(side="left")
@@ -625,7 +626,7 @@ class NetworkToolkitApp(ctk.CTk):
         target_port = None
         if protocol.startswith("TCP"):
             try: target_port = int(self.in_lat_port.get())
-            except: target_port = 443
+            except: target_port = 22
             
         sem = asyncio.Semaphore(workers)
         async def ping_target(host, count):

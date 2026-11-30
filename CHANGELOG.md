@@ -2,6 +2,16 @@
 
 All notable changes to the BlueFalcon Network Toolkit project will be documented in this file.
 
+## [v2.7] - 2026-12-01
+### Changed
+- Set `TCP-L7` with Port `22` (SSH) as the default Latency Scanner configuration for out-of-the-box fresh VPS testing.
+- Replaced silent broad exception handlers in `core.py` with debug-level logging for unexpected errors.
+- Cleaned up the YouTube section in `README.md` by removing the outdated "coming soon" placeholder.
+### Fixed
+- Fixed `TCP-L7` latency calculation in `core.py` returning local TCP handshake times (~1ms on TUN/proxy VPNs like Happ) instead of actual Layer-7 response times across SSH, TLS, and HTTP probes.
+- Fixed DNS Benchmark `tcp_test` in `core.py` reporting fake ~1ms TCP connect times on TUN/proxy VPNs by verifying real TLS `ClientHello` responses on port 443.
+- Fixed a duplicate `ip_list.append()` call in `config_manager.py`.
+
 ## [v2.6] - 2026-08-23
 ### Added
 - Added a collapsible gallery in README.md to neatly display multiple toolkit screenshots.

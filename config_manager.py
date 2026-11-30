@@ -92,7 +92,6 @@ class ConfigManager:
                 if formatted_item not in dns_list: dns_list.append(formatted_item)
             else:
                 if formatted_item not in ip_list: ip_list.append(formatted_item)
-                if formatted_item not in ip_list: ip_list.append(formatted_item)
                 
         ip_list = ConfigManager._deduplicate_list(ip_list)
         domain_list = ConfigManager._deduplicate_list(domain_list)
